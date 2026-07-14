@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spasht</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+      :root{
+        --bg:#0E1A1E;
+        --surface:#142228;
+        --surface-2:#1B2C33;
+        --text:#F4F7F6;
+        --text-dim:#8FA6AC;
+        --accent:#E8A33D;
+        --accent-dim:#5A4322;
+        --accent-2:#5FA8D3;
+        --accent-2-dim:#213B49;
+        --border:#24363D;
+        --font-display:'Hind',system-ui,sans-serif;
+        --font-ui:'Manrope',system-ui,sans-serif;
+      }
+      *{box-sizing:border-box;}
+      html,body{margin:0;padding:0;background:var(--bg);}
+      .app{
+        font-family:var(--font-ui);
+        background:var(--bg);
+        color:var(--text);
+        width:100%;
+        max-width:480px;
+        margin:0 auto;
+        min-height:100dvh;
+        display:flex;
+        flex-direction:column;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .header{
+        padding:20px 20px 14px;
+        border-bottom:1px solid var(--border);
+      }
+      .brandrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+      .brand{font-family:var(--font-display);font-weight:700;font-size:28px;letter-spacing:-0.01em;margin:0;color:var(--text);}
+      .subbrand{font-family:var(--font-display);font-size:14px;color:var(--text-dim);margin:2px 0 14px;}
+      .fontctl{display:flex;gap:6px;flex-shrink:0;}
+      .fontbtn{
+        width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+        background:var(--surface);color:var(--text);font-family:var(--font-ui);font-weight:700;
+        font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+      }
+      .fontbtn:active{background:var(--surface-2);}
+      .langtoggle{
+        display:flex;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;
+      }
+      .langbtn{
+        flex:1;border:none;background:transparent;color:var(--text-dim);font-family:var(--font-ui);
+        font-weight:600;font-size:15px;padding:12px 8px;border-radius:9px;cursor:pointer;transition:background .15s,color .15s;
+      }
+      .langbtn.active{background:var(--accent-2-dim);color:var(--accent-2);}
+      .langhint{font-size:12px;color:var(--text-dim);margin:8px 2px 0;line-height:1.4;}
+
+      .transcriptwrap{
+        flex:1;
+        overflow-y:auto;
+        padding:22px 20px 24px;
+        -webkit-overflow-scrolling:touch;
+      }
+      .bubbleList{
+        display:flex;
+        flex-direction:column;
+        gap:12px;
+      }
+      .bubble{
+        width:100%;
+        text-align:left;
+        border:1px solid var(--border);
+        border-radius:18px;
+        background:var(--surface);
+        color:var(--text);
+        padding:14px 16px;
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+        box-shadow:0 10px 24px rgba(0,0,0,.16);
+      }
+      .bubble.selected{
+        border-color:var(--accent-2);
+        background:var(--accent-2-dim);
+      }
+      .bubble.pending{
+        border-color:var(--accent);
+        background:var(--surface-2);
+      }
+      .bubble-meta{
+        font-size:11px;
+        font-weight:700;
+        letter-spacing:0.08em;
+        text-transform:uppercase;
+        color:var(--text-dim);
+      }
+      .bubble-text{
+        font-family:var(--font-display);
+        font-weight:500;
+        font-size:var(--tsize,32px);
+        line-height:1.45;
+        color:var(--text);
+        white-space:pre-wrap;
+        word-wrap:break-word;
+      }
+      .bubble-text .interim{color:var(--text-dim);}
+      .placeholder{
+        font-family:var(--font-display);
+        font-size:var(--tsize,32px);
+        line-height:1.5;
+        color:var(--text-dim);
+        font-weight:500;
+      }
+      .errorbox{
+        font-family:var(--font-ui);
+        font-size:15px;
+        color:#F0997B;
+        background:#2A1B14;
+        border:1px solid #4A2E1D;
+        border-radius:12px;
+        padding:14px 16px;
+        margin-top:16px;
+        line-height:1.5;
+      }
+
+      .footer{
+        border-top:1px solid var(--border);
+        padding:16px 20px calc(20px + env(safe-area-inset-bottom));
+        background:var(--surface);
+      }
+      .status{
+        text-align:center;
+        font-family:var(--font-ui);
+        font-size:14px;
+        font-weight:600;
+        color:var(--text-dim);
+        margin-bottom:16px;
+        min-height:18px;
+      }
+      .status.live{color:var(--accent);}
+      .controls{
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:28px;
+      }
+      .sidebtn{
+        width:52px;height:52px;border-radius:50%;
+        border:1px solid var(--border);background:var(--surface-2);color:var(--text-dim);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+      }
+      .sidebtn:active{background:var(--border);} 
+      .sidebtn svg{width:22px;height:22px;}
+
+      .micwrap{position:relative;width:92px;height:92px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+      .ring{
+        position:absolute;border-radius:50%;border:2px solid var(--accent);opacity:0;
+      }
+      .mic{
+        position:relative;width:80px;height:80px;border-radius:50%;
+        background:var(--surface-2);border:2px solid var(--border);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;
+        transition:background .2s,border-color .2s;
+        z-index:1;
+      }
+      .mic svg{width:32px;height:32px;color:var(--text);transition:color .2s;}
+      .mic.listening{background:var(--accent-dim);border-color:var(--accent);}
+      .mic.listening svg{color:var(--accent);}
+      .mic:active{transform:scale(0.96);}
+
+      @keyframes pulse{
+        0%{transform:scale(0.8);opacity:.55;}
+        100%{transform:scale(1.6);opacity:0;}
+      }
+      .mic.listening ~ .ring1{width:80px;height:80px;animation:pulse 2.2s ease-out infinite;}
+      .mic.listening ~ .ring2{width:80px;height:80px;animation:pulse 2.2s ease-out infinite;animation-delay:1.1s;}
+      .mic.speaking ~ .ring1{animation-duration:1.1s;border-color:var(--accent);}
+      .mic.speaking ~ .ring2{animation-duration:1.1s;border-color:var(--accent);}
+
+      .toast{
+        position:fixed;left:50%;bottom:130px;transform:translateX(-50%) translateY(10px);
+        background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+        font-family:var(--font-ui);font-size:14px;font-weight:600;
+        padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+        max-width:80%;text-align:center;
+      }
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+      .unsupported{
+        padding:60px 24px;text-align:center;font-family:var(--font-ui);
+      }
+      .unsupported h2{font-family:var(--font-display);font-size:22px;margin-bottom:10px;}
+      .unsupported p{color:var(--text-dim);font-size:15px;line-height:1.6;}
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <div class="header">
+        <div class="brandrow">
+          <div>
+            <p class="brand">Spasht</p>
+            <p class="subbrand">स्पष्ट · live speech to text</p>
+          </div>
+          <div class="fontctl">
+            <button class="fontbtn" id="fontDown" aria-label="Smaller text">A-</button>
+            <button class="fontbtn" id="fontUp" aria-label="Larger text">A+</button>
+          </div>
+        </div>
+        <div class="langtoggle" role="group" aria-label="Recognition language">
+          <button class="langbtn active" id="langEn" data-lang="en-US">English</button>
+          <button class="langbtn" id="langHi" data-lang="hi-IN">हिंदी</button>
+        </div>
+        <p class="langhint">Pick the language you'll be speaking. Switch anytime — the mic will restart in the new language.</p>
+      </div>
+
+      <div class="transcriptwrap" id="transcriptWrap" aria-live="polite">
+        <p class="placeholder" id="placeholder">Your words will appear here as chat bubbles.<br>आपके शब्द चैट बबल्स में दिखाई देंगे।</p>
+        <div class="bubbleList" id="bubbleList"></div>
+        <div id="errorSlot"></div>
+      </div>
+
+      <div class="footer">
+        <p class="status" id="status">Tap the mic to start</p>
+        <div class="controls">
+          <button class="sidebtn" id="copyBtn" aria-label="Copy text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <div class="micwrap">
+            <div class="ring ring1"></div>
+            <div class="ring ring2"></div>
+            <button class="mic" id="micBtn" aria-label="Start listening">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+          </div>
+          <button class="sidebtn" id="clearBtn" aria-label="Clear text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+      (function(){
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        var appEl = document.getElementById('app');
+        var micBtn = document.getElementById('micBtn');
+        var statusEl = document.getElementById('status');
+        var placeholderEl = document.getElementById('placeholder');
+        var transcriptWrap = document.getElementById('transcriptWrap');
+        var bubbleList = document.getElementById('bubbleList');
+        var langEnBtn = document.getElementById('langEn');
+        var langHiBtn = document.getElementById('langHi');
+        var fontUp = document.getElementById('fontUp');
+        var fontDown = document.getElementById('fontDown');
+        var copyBtn = document.getElementById('copyBtn');
+        var clearBtn = document.getElementById('clearBtn');
+        var toastEl = document.getElementById('toast');
+        var errorSlot = document.getElementById('errorSlot');
+
+        if(!SpeechRecognition){
+          appEl.innerHTML = '<div class="unsupported"><h2>Browser not supported</h2><p>Live captioning needs Chrome or Edge (desktop or Android). Safari and Firefox do not support this yet. Please open this page in Chrome.</p></div>';
+          return;
+        }
+
+        var recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        var state = {
+          listening:false,
+          userStopped:true,
+          lang:'en-US',
+          fontSize:32,
+          bubbles:[],
+          activeBubble:null,
+          selectedBubbleId:null
+        };
+
+        function setFontSize(px){
+          px = Math.max(22, Math.min(52, px));
+          state.fontSize = px;
+          document.documentElement.style.setProperty('--tsize', px+'px');
+          placeholderEl.style.setProperty('--tsize', px+'px');
+        }
+        setFontSize(state.fontSize);
+
+        fontUp.addEventListener('click', function(){ setFontSize(state.fontSize+4); });
+        fontDown.addEventListener('click', function(){ setFontSize(state.fontSize-4); });
+
+        function showToast(msg){
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+        }
+
+        function clearError(){ errorSlot.innerHTML = ''; }
+        function showError(msg){
+          errorSlot.innerHTML = '<div class="errorbox">' + msg + '</div>';
+        }
+
+        function createActiveBubble(){
+          state.activeBubble = {
+            id:'bubble-' + Date.now() + '-' + Math.random().toString(16).slice(2),
+            text:'',
+            interim:'',
+            finalized:false
+          };
+          state.selectedBubbleId = null;
+          renderTranscript();
+        }
+
+        function finalizeActiveBubble(){
+          if(!state.activeBubble) return;
+          var text = (state.activeBubble.text + state.activeBubble.interim).trim();
+          if(text){
+            state.activeBubble.text = text;
+            state.activeBubble.finalized = true;
+            state.bubbles.push(state.activeBubble);
+          }
+          state.activeBubble = null;
+          state.selectedBubbleId = null;
+          renderTranscript();
+        }
+
+        function getBubbleText(bubble){
+          return (bubble.text + (bubble.interim || '')).trim();
+        }
+
+        function renderTranscript(){
+          var hasContent = state.bubbles.length > 0 || !!state.activeBubble;
+          placeholderEl.style.display = hasContent ? 'none' : 'block';
+          bubbleList.innerHTML = '';
+
+          if(!hasContent){
+            transcriptWrap.scrollTop = 0;
+            return;
+          }
+
+          var fragment = document.createDocumentFragment();
+          state.bubbles.forEach(function(bubble){
+            var bubbleEl = document.createElement('button');
+            bubbleEl.type = 'button';
+            bubbleEl.className = 'bubble' + (state.selectedBubbleId === bubble.id ? ' selected' : '');
+            bubbleEl.dataset.id = bubble.id;
+
+            var meta = document.createElement('div');
+            meta.className = 'bubble-meta';
+            meta.textContent = 'Recording';
+
+            var text = document.createElement('div');
+            text.className = 'bubble-text';
+            text.textContent = getBubbleText(bubble);
+
+            bubbleEl.appendChild(meta);
+            bubbleEl.appendChild(text);
+            fragment.appendChild(bubbleEl);
+          });
+
+          if(state.activeBubble){
+            var activeEl = document.createElement('button');
+            activeEl.type = 'button';
+            activeEl.className = 'bubble pending' + (state.selectedBubbleId === state.activeBubble.id ? ' selected' : '');
+            activeEl.dataset.id = state.activeBubble.id;
+
+            var activeMeta = document.createElement('div');
+            activeMeta.className = 'bubble-meta';
+            activeMeta.textContent = state.listening ? 'Listening…' : 'Draft';
+
+            var activeText = document.createElement('div');
+            activeText.className = 'bubble-text';
+            var fullDraft = (state.activeBubble.text + state.activeBubble.interim).trim();
+            activeText.textContent = fullDraft || 'Start speaking…';
+
+            activeEl.appendChild(activeMeta);
+            activeEl.appendChild(activeText);
+            fragment.appendChild(activeEl);
+          }
+
+          bubbleList.appendChild(fragment);
+          transcriptWrap.scrollTop = transcriptWrap.scrollHeight;
+        }
+
+        function setLang(lang){
+          if(state.lang === lang) return;
+          state.lang = lang;
+          langEnBtn.classList.toggle('active', lang === 'en-US');
+          langHiBtn.classList.toggle('active', lang === 'hi-IN');
+          if(state.listening){
+            recognition.stop();
+          }
+        }
+        langEnBtn.addEventListener('click', function(){ setLang('en-US'); });
+        langHiBtn.addEventListener('click', function(){ setLang('hi-IN'); });
+
+        function startListening(){
+          clearError();
+
+          if(!window.isSecureContext){
+            showError('This page needs to be served over https (or localhost) for microphone access to work. Opening the file directly from your downloads folder will not prompt for the microphone. Try hosting it or opening it through a secure link.');
+            return;
+          }
+          if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            showError('This browser does not expose microphone access here. Please try the latest Chrome or Edge.');
+            return;
+          }
+
+          if(!state.activeBubble){
+            createActiveBubble();
+          }
+
+          state.userStopped = false;
+          statusEl.textContent = 'Requesting microphone…';
+
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+            stream.getTracks().forEach(function(t){ t.stop(); });
+            recognition.lang = state.lang;
+            try{
+              recognition.start();
+            }catch(e){
+              showError('Could not start listening: ' + e.message);
+              statusEl.textContent = 'Tap the mic to start';
+            }
+          }).catch(function(err){
+            state.userStopped = true;
+            statusEl.textContent = 'Tap the mic to start';
+            if(err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'){
+              showError('Microphone access was denied. Allow the microphone for this site in your browser’s address-bar permissions, then tap the mic again.');
+            }else if(err.name === 'NotFoundError'){
+              showError('No microphone was found. Connect a microphone and try again.');
+            }else{
+              showError('Could not access the microphone: ' + err.message);
+            }
+          });
+        }
+        function stopListening(){
+          state.userStopped = true;
+          finalizeActiveBubble();
+          recognition.stop();
+        }
+
+        micBtn.addEventListener('click', function(){
+          if(state.listening){
+            stopListening();
+          }else{
+            startListening();
+          }
+        });
+
+        bubbleList.addEventListener('click', function(event){
+          var bubbleEl = event.target.closest('.bubble');
+          if(!bubbleEl) return;
+          var id = bubbleEl.getAttribute('data-id');
+          if(!id) return;
+          state.selectedBubbleId = state.selectedBubbleId === id ? null : id;
+          renderTranscript();
+        });
+
+        recognition.onstart = function(){
+          state.listening = true;
+          micBtn.classList.add('listening');
+          micBtn.setAttribute('aria-label','Stop listening');
+          statusEl.textContent = 'Listening…';
+          statusEl.classList.add('live');
+          renderTranscript();
+        };
+
+        recognition.onspeechstart = function(){
+          micBtn.classList.add('speaking');
+        };
+        recognition.onspeechend = function(){
+          micBtn.classList.remove('speaking');
+        };
+
+        recognition.onresult = function(event){
+          if(!state.activeBubble){
+            createActiveBubble();
+          }
+
+          var interim = '';
+          var finalChunk = '';
+          for(var i = event.resultIndex; i < event.results.length; i++){
+            var res = event.results[i];
+            if(res.isFinal){
+              finalChunk += res[0].transcript;
+            }else{
+              interim += res[0].transcript;
+            }
+          }
+          if(finalChunk){
+            var needsSpace = state.activeBubble.text && !/\s$/.test(state.activeBubble.text);
+            state.activeBubble.text += (needsSpace ? ' ' : '') + finalChunk.trim() + ' ';
+          }
+          state.activeBubble.interim = interim;
+          renderTranscript();
+        };
+
+        recognition.onerror = function(event){
+          if(event.error === 'not-allowed' || event.error === 'service-not-allowed'){
+            showError('Microphone access was blocked. Allow microphone permission for this site in your browser settings, then tap the mic again.');
+            state.userStopped = true;
+          }else if(event.error === 'no-speech'){
+            // silence, no user-facing error, will auto restart via onend
+          }else if(event.error === 'audio-capture'){
+            showError('No microphone was found. Please connect a microphone and try again.');
+            state.userStopped = true;
+          }else if(event.error === 'network'){
+            showError('Connection issue reached the speech service. Check your internet connection.');
+          }
+        };
+
+        recognition.onend = function(){
+          state.listening = false;
+          micBtn.classList.remove('listening','speaking');
+          micBtn.setAttribute('aria-label','Start listening');
+          if(!state.userStopped){
+            statusEl.textContent = 'Listening…';
+            setTimeout(function(){
+              try{ recognition.lang = state.lang; recognition.start(); }catch(e){}
+            }, 200);
+          }else{
+            statusEl.textContent = 'Tap the mic to start';
+            statusEl.classList.remove('live');
+          }
+        };
+
+        copyBtn.addEventListener('click', function(){
+          var targetBubble = null;
+          if(state.selectedBubbleId){
+            targetBubble = state.bubbles.find(function(bubble){ return bubble.id === state.selectedBubbleId; });
+          }
+          if(!targetBubble && state.activeBubble){
+            targetBubble = state.activeBubble;
+          }
+          var text = targetBubble ? getBubbleText(targetBubble) : '';
+          if(!text){ showToast('Nothing to copy yet'); return; }
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text).then(function(){
+              showToast('Copied');
+            }).catch(function(){
+              showToast('Could not copy');
+            });
+          }else{
+            showToast('Copy not supported here');
+          }
+        });
+
+        clearBtn.addEventListener('click', function(){
+          if(state.selectedBubbleId){
+            var selectedId = state.selectedBubbleId;
+            if(state.activeBubble && state.activeBubble.id === selectedId){
+              state.activeBubble = null;
+            }else{
+              state.bubbles = state.bubbles.filter(function(bubble){ return bubble.id !== selectedId; });
+            }
+            state.selectedBubbleId = null;
+            renderTranscript();
+            showToast('Bubble deleted');
+            return;
+          }
+          if(state.activeBubble){
+            state.activeBubble.text = '';
+            state.activeBubble.interim = '';
+            renderTranscript();
+            showToast('Draft cleared');
+            return;
+          }
+          state.bubbles = [];
+          clearError();
+          renderTranscript();
+        });
+
+        renderTranscript();
+      })();
+    </script>
+  </body>
+</html>
